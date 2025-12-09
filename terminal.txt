@@ -1,0 +1,531 @@
+alireza@alireza-VMware-Virtual-Platform:~/workspace/hadoop/workshop$ docker ps
+CONTAINER ID   IMAGE                                             COMMAND                  CREATED      STATUS                            PORTS                                                                                      NAMES
+cb740b2eb288   bde2020/hadoop-datanode:2.0.0-hadoop2.7.4-java8   "/entrypoint.sh /run…"   3 days ago   Up 2 seconds (health: starting)   0.0.0.0:50010->50010/tcp, :::50010->50010/tcp, 50075/tcp                                   datanode
+455ffc9ce71e   bde2020/hive:2.3.2-postgresql-metastore           "entrypoint.sh /bin/…"   3 days ago   Up 2 seconds                      0.0.0.0:10000->10000/tcp, :::10000->10000/tcp, 10002/tcp                                   hive-server
+e6cb9fd9fdd2   bde2020/hive:2.3.2-postgresql-metastore           "entrypoint.sh /opt/…"   3 days ago   Up 2 seconds                      10000/tcp, 0.0.0.0:9083->9083/tcp, :::9083->9083/tcp, 10002/tcp                            hive-metastore
+34a3148ea148   bde2020/hadoop-namenode:2.0.0-hadoop2.7.4-java8   "/entrypoint.sh /run…"   3 days ago   Up 3 seconds (health: starting)   0.0.0.0:8020->8020/tcp, :::8020->8020/tcp, 0.0.0.0:50070->50070/tcp, :::50070->50070/tcp   namenode
+612f34b20066   bde2020/hive-metastore-postgresql:2.3.0           "/docker-entrypoint.…"   3 days ago   Up 3 seconds (health: starting)   0.0.0.0:5432->5432/tcp, :::5432->5432/tcp                                                  hive-metastore-postgresql
+
+alireza@alireza-VMware-Virtual-Platform:~/workspace/hadoop/workshop$ docker exec -it hive_server bash
+root@1214658c9fd5:/opt# hive
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.6.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop-2.7.4/share/hadoop/common/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+
+Logging initialized using configuration in file:/opt/hive/conf/hive-log4j2.properties Async: true
+Hive-on-MR is deprecated in Hive 2 and may not be available in the future versions. Consider using a different execution engine (i.e. spark, tez) or using Hive 1.X releases.
+hive> root@1214658c9fd5:/opt# beeline -u jdbc:hive2://localhost:10000
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.6.2.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop-2.7.4/share/hadoop/common/lib/slf4j-log4j12-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+Connecting to jdbc:hive2://localhost:10000
+Connected to: Apache Hive (version 2.3.2)
+Driver: Hive JDBC (version 2.3.2)
+Transaction isolation: TRANSACTION_REPEATABLE_READ
+Beeline version 2.3.2 by Apache Hive
+0: jdbc:hive2://localhost:10000> show databases;
++----------------+
+| database_name  |
++----------------+
+| default        |
++----------------+
+1 row selected (0.648 seconds)
+0: jdbc:hive2://localhost:10000> 
+
+
+
+0: jdbc:hive2://localhost:10000> create schema if not exists tpch
+. . . . . . . . . . . . . . . .> location '/user/hive/warehouse/tpch.db';
+No rows affected (0.112 seconds)
+0: jdbc:hive2://localhost:10000> show schemas;
++----------------+
+| database_name  |
++----------------+
+| default        |
+| tpch           |
++----------------+
+2 rows selected (0.018 seconds)
+0: jdbc:hive2://localhost:10000> 
+
+alireza@alireza-VMware-Virtual-Platform:~$ cd /usr/lib/trino-server-476/
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476$ ls 
+ bin   etc   FROM   GROUP   lib   linestatus,   NOTICE   ORDER   plugin   README.txt   returnflag,   secrets-plugin   SELECT   trino.jar  'upplier s,'  'upp ps'   var   WHERE
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476$ cd etc/
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476/etc$ ls
+catalog  config.properties  jvm.config  node.properties
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476/etc$ cat config.properties 
+coordinator=true
+node-scheduler.include-coordinator=true
+http-server.http.port=8080
+query.max-memory=5GB
+query.max-memory-per-node=1GB
+discovery-server.enabled=true
+discovery.uri=http://alireza-VMware-Virtual-Platform:8080
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476/etc$ cd catalog/
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476/etc/catalog$ ls
+hive.properties  jmx.properties  tpch.properties
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476/etc/catalog$ cat hive.properties 
+connector.name=hive
+hive.metastore.uri=thrift://172.20.0.5:9083
+fs.hadoop.enabled=true
+hive.recursive-directories=true
+hive.ignore-absent-partitions=true
+hive.storage-format=TEXTFILE
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476/etc/catalog$ 
+
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476$ sudo JAVA_HOME=$JAVA_HOME ./bin/launcher run
+......
+25-11-15T21:37:48.756+0330	INFO	main	io.trino.server.Server	Server startup completed in 10.46s
+2025-11-15T21:37:48.756+0330	INFO	main	io.trino.server.Server	======== SERVER STARTED ========
+
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476$ /usr/lib/jvm/jdk-24.0.1/bin/java --enable-native-access=ALL-UNNAMED -jar ./trino.jar --server http://127.0.0.1:8080
+trino> show catalogs;
+ Catalog 
+---------
+ hive    
+ jmx     
+ system  
+ tpch    
+(4 rows)
+
+Query 20251115_180907_00004_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.10 [0 rows, 0B] [0 rows/s, 0B/s]
+
+trino> show schemas from hive;
+       Schema       
+--------------------
+ default            
+ information_schema 
+ tpch               
+(3 rows)
+
+Query 20251115_180911_00005_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.21 [3 rows, 44B] [14 rows/s, 212B/s]
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476$ cat /etc/hosts
+127.0.0.1 localhost
+127.0.1.1 alireza-VMware-Virtual-Platform
+172.20.0.2  namenode
+172.20.0.3  datanode
+
+# The following lines are desirable for IPv6 capable hosts
+::1     ip6-localhost ip6-loopback
+fe00::0 ip6-localnet
+ff00::0 ip6-mcastprefix
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+alireza@alireza-VMware-Virtual-Platform:/usr/lib/trino-server-476$ 
+
+
+trino> 
+trino> show schemas from tpch;
+       Schema       
+--------------------
+ information_schema 
+ sf1                
+ sf100              
+ sf1000             
+ sf10000            
+ sf100000           
+ sf300              
+ sf3000             
+ sf30000            
+ tiny               
+(10 rows)
+
+Query 20251115_181028_00006_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.18 [10 rows, 119B] [54 rows/s, 650B/s]
+
+trino> 
+trino> show tables from tpch.sf1;
+  Table   
+----------
+ customer 
+ lineitem 
+ nation   
+ orders   
+ part     
+ partsupp 
+ region   
+ supplier 
+(8 rows)
+
+Query 20251115_181341_00007_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.19 [8 rows, 158B] [42 rows/s, 836B/s]
+
+trino> 
+
+trino> create table hive.tpch.customer as select * from tpch.sf1.customer;
+CREATE TABLE: 150000 rows
+
+Query 20251115_181442_00008_vxhm2, FINISHED, 1 node
+Splits: 53 total, 53 done (100.00%)
+4.54 [150K rows, 0B] [33K rows/s, 0B/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.customer;
+ _col0  
+--------
+ 150000 
+(1 row
+0: jdbc:hive2://localhost:10000> SELECT COUNT(*) FROM customer;
+WARNING: Hive-on-MR is deprecated in Hive 2 and may not be available in the future versions. Consider using a different execution engine (i.e. spark, tez) or using Hive 1.X releases.
++---------+
+|   _c0   |
++---------+
+| 150000  |
++---------+
+1 row selected (2.877 seconds)
+0: jdbc:hive2://localhost:10000> 
+
+
+
+
+
+trino> show tables from tpch.sf1;
+  Table   
+----------
+ customer 
+ lineitem 
+ nation   
+ orders   
+ part     
+ partsupp 
+ region   
+ supplier 
+(8 rows)
+
+Query 20251115_181627_00010_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.20 [8 rows, 158B] [40 rows/s, 802B/s]
+
+trino> create table hive.tpch.lineitem as select * from tpch.sf1.lineitem;
+CREATE TABLE: 6001215 rows
+
+Query 20251115_181653_00011_vxhm2, FINISHED, 1 node
+Splits: 53 total, 53 done (100.00%)
+32.43 [6M rows, 0B] [185K rows/s, 0B/s]
+
+trino> create table hive.tpch.nation as select * from tpch.sf1.nation;
+CREATE TABLE: 25 rows
+
+Query 20251115_181751_00012_vxhm2, FINISHED, 1 node
+Splits: 53 total, 53 done (100.00%)
+0.67 [25 rows, 0B] [37 rows/s, 0B/s]
+
+trino> create table hive.tpch.orders as select * from tpch.sf1.orders;
+CREATE TABLE: 1500000 rows
+
+Query 20251115_181906_00013_vxhm2, FINISHED, 1 node
+Splits: 53 total, 53 done (100.00%)
+6.32 [1.5M rows, 0B] [237K rows/s, 0B/s]
+
+trino> create table hive.tpch.part as select * from tpch.sf1.part;
+CREATE TABLE: 200000 rows
+
+Query 20251115_181936_00014_vxhm2, FINISHED, 1 node
+Splits: 53 total, 53 done (100.00%)
+1.51 [200K rows, 0B] [133K rows/s, 0B/s]
+
+trino> create table hive.tpch.partsupp as select * from tpch.sf1.partsupp;
+CREATE TABLE: 800000 rows
+
+Query 20251115_181952_00015_vxhm2, FINISHED, 1 node
+Splits: 53 total, 53 done (100.00%)
+4.78 [800K rows, 0B] [167K rows/s, 0B/s]
+
+trino> show tables from tpch.sf1;
+  Table   
+----------
+ customer 
+ lineitem 
+ nation   
+ orders   
+ part     
+ partsupp 
+ region   
+ supplier 
+(8 rows)
+
+Query 20251115_182002_00016_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.21 [8 rows, 158B] [39 rows/s, 771B/s]
+
+trino> create table hive.tpch.region as select * from tpch.sf1.region;
+CREATE TABLE: 5 rows
+
+Query 20251115_182025_00017_vxhm2, FINISHED, 1 node
+Splits: 53 total, 53 done (100.00%)
+0.39 [5 rows, 0B] [12 rows/s, 0B/s]
+
+trino> create table hive.tpch.supplier as select * from tpch.sf1.supplier;
+CREATE TABLE: 10000 rows
+
+Query 20251115_182047_00018_vxhm2, FINISHED, 1 node
+Splits: 53 total, 53 done (100.00%)
+0.85 [10K rows, 0B] [11.7K rows/s, 0B/s]
+
+trino> 
+0: jdbc:hive2://localhost:10000> show tables;
++-----------+
+| tab_name  |
++-----------+
+| customer  |
+| lineitem  |
+| nation    |
+| orders    |
+| part      |
+| partsupp  |
+| region    |
+| supplier  |
++-----------+
+8 rows selected (0.422 seconds)
+0: jdbc:hive2://localhost:10000> 
+
+
+
+
+
+trino> SELECT COUNT(*) FROM tpch.sf1.customer;
+ _col0  
+--------
+ 150000 
+(1 row)
+
+Query 20251115_183540_00021_vxhm2, FINISHED, 1 node
+Splits: 33 total, 33 done (100.00%)
+0.11 [150K rows, 0B] [1.38M rows/s, 0B/s]
+
+trino> SELECT COUNT(*) FROM tpch.sf1.lineitem;
+  _col0  
+---------
+ 6001215 
+(1 row)
+
+Query 20251115_183556_00022_vxhm2, FINISHED, 1 node
+Splits: 33 total, 33 done (100.00%)
+0.35 [6M rows, 0B] [17M rows/s, 0B/s]
+
+trino> SELECT COUNT(*) FROM tpch.sf1.nation;
+ _col0 
+-------
+    25 
+(1 row)
+
+Query 20251115_183604_00023_vxhm2, FINISHED, 1 node
+Splits: 33 total, 33 done (100.00%)
+0.13 [25 rows, 0B] [196 rows/s, 0B/s]
+
+trino> show tables from tpch.sf1;
+  Table   
+----------
+ customer 
+ lineitem 
+ nation   
+ orders   
+ part     
+ partsupp 
+ region   
+ supplier 
+(8 rows)
+
+Query 20251115_183610_00024_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.14 [8 rows, 158B] [58 rows/s, 1.13KiB/s]
+
+trino> SELECT COUNT(*) FROM tpch.sf1.orders;
+  _col0  
+---------
+ 1500000 
+(1 row)
+
+Query 20251115_183616_00025_vxhm2, FINISHED, 1 node
+Splits: 33 total, 33 done (100.00%)
+0.32 [1.5M rows, 0B] [4.63M rows/s, 0B/s]
+
+trino> SELECT COUNT(*) FROM tpch.sf1.part;
+ _col0  
+--------
+ 200000 
+(1 row)
+
+Query 20251115_183625_00026_vxhm2, FINISHED, 1 node
+Splits: 33 total, 33 done (100.00%)
+0.12 [200K rows, 0B] [1.72M rows/s, 0B/s]
+
+trino> SELECT COUNT(*) FROM tpch.sf1.partsupp;
+ _col0  
+--------
+ 800000 
+(1 row)
+
+Query 20251115_183636_00027_vxhm2, FINISHED, 1 node
+Splits: 33 total, 33 done (100.00%)
+0.20 [800K rows, 0B] [4.08M rows/s, 0B/s]
+
+trino> show tables from tpch.sf1;
+  Table   
+----------
+ customer 
+ lineitem 
+ nation   
+ orders   
+ part     
+ partsupp 
+ region   
+ supplier 
+(8 rows)
+
+Query 20251115_183641_00028_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.14 [8 rows, 158B] [56 rows/s, 1.09KiB/s]
+
+trino> SELECT COUNT(*) FROM tpch.sf1.region;
+ _col0 
+-------
+     5 
+(1 row)
+
+Query 20251115_183650_00029_vxhm2, FINISHED, 1 node
+Splits: 33 total, 33 done (100.00%)
+0.14 [5 rows, 0B] [35 rows/s, 0B/s]
+
+trino> SELECT COUNT(*) FROM tpch.sf1.supplier;
+ _col0 
+-------
+ 10000 
+(1 row)
+
+Query 20251115_183701_00030_vxhm2, FINISHED, 1 node
+Splits: 33 total, 33 done (100.00%)
+0.06 [10K rows, 0B] [179K rows/s, 0B/s]
+
+
+
+
+
+trino> Show tables from hive.tpch;
+  Table   
+----------
+ customer 
+ lineitem 
+ nation   
+ orders   
+ part     
+ partsupp 
+ region   
+ supplier 
+(8 rows)
+
+Query 20251115_183803_00031_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.20 [8 rows, 166B] [39 rows/s, 814B/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.customer;
+ _col0  
+--------
+ 150000 
+(1 row)
+
+Query 20251115_183832_00032_vxhm2, FINISHED, 1 node
+Splits: 18 total, 18 done (100.00%)
+25.36 [150K rows, 8.6MiB] [5.91K rows/s, 347KiB/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.lineitem;
+  _col0  
+---------
+ 6001215 
+(1 row)
+
+Query 20251115_183936_00033_vxhm2, FINISHED, 1 node
+Splits: 21 total, 21 done (100.00%)
+26.54 [6M rows, 213MiB] [226K rows/s, 8.02MiB/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.nation;
+ _col0 
+-------
+    25 
+(1 row)
+
+Query 20251115_184019_00034_vxhm2, FINISHED, 1 node
+Splits: 18 total, 18 done (100.00%)
+25.20 [25 rows, 967B] [0 rows/s, 38B/s]
+
+trino> Show tables from hive.tpch;
+  Table   
+----------
+ customer 
+ lineitem 
+ nation   
+ orders   
+ part     
+ partsupp 
+ region   
+ supplier 
+(8 rows)
+
+Query 20251115_184107_00035_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+0.19 [8 rows, 166B] [41 rows/s, 856B/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.orders;
+  _col0  
+---------
+ 1500000 
+(1 row)
+
+Query 20251115_184116_00036_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+25.73 [1.5M rows, 45.4MiB] [58.3K rows/s, 1.76MiB/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.part;
+ _col0  
+--------
+ 200000 
+(1 row)
+
+Query 20251115_184307_00037_vxhm2, FINISHED, 1 node
+Splits: 18 total, 18 done (100.00%)
+25.32 [200K rows, 5.65MiB] [7.9K rows/s, 229KiB/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.partsupp;
+ _col0  
+--------
+ 800000 
+(1 row)
+
+Query 20251115_184402_00038_vxhm2, FINISHED, 1 node
+Splits: 19 total, 19 done (100.00%)
+25.64 [800K rows, 27.2MiB] [31.2K rows/s, 1.06MiB/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.region;
+ _col0 
+-------
+     5 
+(1 row)
+
+Query 20251115_184716_00039_vxhm2, FINISHED, 1 node
+Splits: 18 total, 18 done (100.00%)
+25.16 [5 rows, 253B] [0 rows/s, 10B/s]
+
+trino> SELECT COUNT(*) FROM hive.tpch.supplier;
+ _col0 
+-------
+ 10000 
+(1 row)
+
+Query 20251115_184919_00040_vxhm2, FINISHED, 1 node
+Splits: 18 total, 18 done (100.00%)
+25.26 [10K rows, 551KiB] [395 rows/s, 21.8KiB/s]
+
+trino> 
+
+
+
+

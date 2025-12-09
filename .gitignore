@@ -1,0 +1,11 @@
+# Directories to ignore
+env/
+figs/
+hive-conf/
+tpch-dbgen/
+trino 476/
+
+# Files to ignore
+*.pdf
+analyze query.txt
+test.txt
